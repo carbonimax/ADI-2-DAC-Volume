@@ -1,0 +1,14 @@
+"Output" = "出力";
+"Output (set Mute Line to “Toggle plugged” on the DAC)" = "出力（DAC で Mute Line を「Toggle plugged」に設定）";
+"Parametric EQ" = "パラメトリックEQ";
+"Off" = "オフ";
+"Manual" = "マニュアル";
+"Quit" = "終了";
+"ADI-2 DAC volume" = "ADI-2 DAC 音量";
+"Muted" = "消音";
+"ADI-2 DAC is not the sound output" = "ADI-2 DAC がサウンド出力に選択されていません";
+"Input Monitoring permission required" = "「入力監視」の許可が必要です";
+"DAC MIDI port not found" = "DAC の MIDI ポートが見つかりません";
+"Waiting for the DAC" = "DAC を待っています";
+"%@ active: volume keys handled" = "%@ 使用中：音量キーで操作できます";
+"Other output active (0x%02X): volume keys not handled" = "ほかの出力が使用中 (0x%02X)：音量キーは使えません";

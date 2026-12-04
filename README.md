@@ -1,27 +1,27 @@
 # ADI-2 Volume
 
-App de barre de menus macOS pour le RME ADI-2 DAC fs. Quand le DAC est la sortie audio par défaut, les touches volume du clavier règlent le volume du DAC lui-même, par MIDI USB.
+A macOS menu bar app for the RME ADI-2 DAC fs. When the DAC is the default sound output, the keyboard volume keys set the volume of the DAC itself, over USB MIDI.
 
-## Fonctions
+## Features
 
-- **Touches volume** : 1 dB par appui, 0,5 dB en répétition, sur la sortie active du DAC (Line Out, Phones ou IEM).
-- **Touche muet** : coupe ou rétablit le son de la sortie active. Une touche volume pendant le muet rétablit d'abord le son.
-- **Barre de menus** : volume de la sortie active en dB, ou « Muet ».
-- **Choix de la sortie** : Line Out, Phones ou IEM. Les sorties sans prise branchée sont grisées.
-- **EQ paramétrique** : Désactivé, Manuel ou l'un des 20 presets du DAC, avec leurs noms.
-- **Loudness** : activé ou coupé.
+- **Volume keys**: 1 dB per press, 0.5 dB while the key repeats, on the DAC's active output (Line Out, Phones or IEM).
+- **Mute key**: mutes or unmutes the active output. A volume key pressed while muted unmutes first.
+- **Menu bar**: volume of the active output in dB, or "Muted".
+- **Output selection**: Line Out, Phones or IEM. Outputs with nothing plugged in are greyed out.
+- **Parametric EQ**: Off, Manual or one of the DAC's 20 presets, shown with their names.
+- **Loudness**: on or off.
 
-Les réglages faits sur le DAC ou dans ADI-2 Remote sont relus à chaque ouverture du menu.
+Settings changed on the DAC or in ADI-2 Remote are read again each time the menu opens.
 
-## Prérequis
+## Requirements
 
-- Mac Apple silicon, macOS 14 ou plus récent.
-- Outils en ligne de commande Xcode (`xcode-select --install`).
-- RME ADI-2 DAC fs relié en USB et choisi comme sortie audio par défaut.
+- Apple silicon Mac, macOS 14 or later.
+- Xcode Command Line Tools (`xcode-select --install`).
+- RME ADI-2 DAC fs connected over USB and selected as the default sound output.
 
-Testé uniquement sur l'ADI-2 DAC fs. L'interface est en français.
+Tested on the ADI-2 DAC fs only.
 
-## Installation
+## Install
 
 ```bash
 git clone https://github.com/carbonimax/ADI-2-DAC-Volume.git
@@ -31,52 +31,69 @@ mv "build/ADI-2 Volume.app" /Applications/
 open "/Applications/ADI-2 Volume.app"
 ```
 
-1. Au premier lancement, accorder l'autorisation dans Réglages Système > Confidentialité et sécurité > Surveillance de l'entrée. L'app la détecte d'elle-même dans les 2 secondes.
-2. Pour lancer l'app à l'ouverture de session, l'ajouter aux éléments d'ouverture dans Réglages Système > Général.
+1. On first launch, allow the app in System Settings > Privacy & Security > Input Monitoring. The app notices the permission within 2 seconds.
+2. To start the app at login, add it to the login items in System Settings > General.
 
-`build.sh` vérifie d'abord le protocole (`Tests/main.swift`), puis compile et signe l'app dans `build/`.
+`build.sh` first checks the protocol and the translations (`Tests/main.swift`), then builds and signs the app in `build/`.
 
-### Signature
+### Code signing
 
-macOS lie l'autorisation Surveillance de l'entrée à la signature de l'app. Avec une signature ad hoc, l'autorisation est perdue à chaque build. Pour signer avec votre propre identité :
+macOS ties the Input Monitoring permission to the app's signature. With an ad hoc signature, the permission is lost on every build. To sign with your own identity:
 
 ```bash
-SIGN_ID="<empreinte SHA-1 ou nom de l'identité>" ./build.sh
+SIGN_ID="<SHA-1 fingerprint or identity name>" ./build.sh
 ```
 
-`security find-identity -v -p codesigning` liste les identités disponibles. Sans identité valide, `build.sh` signe en ad hoc.
+`security find-identity -v -p codesigning` lists the available identities. Without a valid identity, `build.sh` signs ad hoc.
 
-## Choix de la sortie : réglage du DAC
+## Output selection: DAC setting
 
-Le DAC ne propose qu'une bascule vers la sortie branchée suivante. L'app bascule jusqu'à atteindre la sortie choisie dans le menu.
+The DAC only offers a toggle to the next plugged-in output. The app toggles until it reaches the output chosen in the menu.
 
-Sur le DAC, dans Device Mode, régler **Mute Line** sur **Toggle plugged**. Le réglage « Toggle Ph/Line » marche aussi, mais l'IEM n'est alors pas joignable quand une prise Phones est branchée. Avec un autre réglage, les sorties du menu restent grisées.
+On the DAC, in Device Mode, set **Mute Line** to **Toggle plugged**. "Toggle Ph/Line" also works, but then IEM cannot be reached while something is plugged into Phones. With any other setting, the outputs stay greyed out in the menu.
 
-## Fonctionnement
+## Languages
 
-- Les touches volume sont écoutées au niveau HID, en lecture seule. L'app marche donc aussi avec les apps qui interceptent ces touches, comme Lunar.
-- L'app parle au DAC en SysEx sur son port MIDI USB, selon le protocole publié par RME : [adi2remote_midi_protocol.zip](https://www.rme-audio.de/downloads/adi2remote_midi_protocol.zip).
-- Elle n'envoie jamais les commandes qui enregistrent ou effacent des données dans le DAC (setups, presets EQ, noms).
+The app follows the macOS language: English, French, German, Spanish or Japanese. The German, Spanish and Japanese translations have not yet been reviewed by native speakers: corrections are welcome.
 
-| Fichier | Rôle |
+To add a language:
+
+1. Copy `Resources/en.lproj` to `Resources/<code>.lproj`, for example `it.lproj`.
+2. Translate the right-hand side of each line in `Localizable.strings`. Keep `%@` and `%02X`.
+3. Run `./build.sh`: it fails if a key or a format is missing.
+
+Line Out, Phones, IEM and Loudness are the DAC's own labels and stay untranslated.
+
+## How it works
+
+- The app listens to the volume keys at the HID level, without blocking them. It therefore also works next to apps that capture these keys, such as Lunar.
+- It talks to the DAC in SysEx over the DAC's USB MIDI port, following the protocol published by RME: [adi2remote_midi_protocol.zip](https://www.rme-audio.de/downloads/adi2remote_midi_protocol.zip).
+- It never sends the commands that store or erase data in the DAC (setups, EQ presets, names).
+
+| File | Role |
 |---|---|
-| `Sources/Protocol.swift` | Format des messages SysEx |
-| `Sources/main.swift` | App de barre de menus |
-| `Tests/main.swift` | Vérification du protocole, avec des octets relevés sur le DAC |
-| `Icon/make-icon.swift` | Dessin de l'icône |
+| `Sources/Protocol.swift` | SysEx message format |
+| `Sources/main.swift` | Menu bar app |
+| `Resources/*.lproj` | Translations |
+| `Tests/main.swift` | Protocol check, with bytes recorded on the DAC, and translation check |
+| `Icon/make-icon.swift` | Draws the icon |
 
-Journal de l'app :
+App log:
 
 ```bash
 /usr/bin/log show --last 10m --predicate 'subsystem == "com.millerbros.adi2volume"'
 ```
 
-## Limites
+## Limitations
 
-- Seule la sortie active est réglée.
-- Un preset renommé dans ADI-2 Remote garde son ancien nom dans le menu jusqu'à la reconnexion du DAC.
-- Un preset modifié sur le DAC (état Temp) n'a pas d'entrée dans le menu : rien n'y est coché.
+- Only the active output is controlled.
+- A preset renamed in ADI-2 Remote keeps its old name in the menu until the DAC reconnects.
+- A preset edited on the DAC (Temp state) has no menu entry, so nothing is checked.
 
-## Avertissement
+## Disclaimer
 
-Projet indépendant, ni affilié à RME ni approuvé par RME. RME et ADI-2 DAC sont des marques de leurs propriétaires. L'app modifie des réglages du DAC : utilisation à vos risques.
+Independent project, neither affiliated with nor endorsed by RME. RME and ADI-2 DAC are trademarks of their respective owners. The app changes settings on the DAC: use it at your own risk.
+
+## License
+
+[MIT](LICENSE)

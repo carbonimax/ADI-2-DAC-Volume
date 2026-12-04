@@ -1,4 +1,6 @@
 // Vérification du protocole, octets relevés sur l'ADI-2 DAC réel.
+import Foundation
+
 let dump: [UInt8] = [0xF0, 0x00, 0x20, 0x0D, 0x71, 0x01,
                      0x1A, 0x60, 0x00, 0x1B, 0x1C, 0x6B, 0x1B, 0x60, 0x00, 0x33, 0x1B, 0x23, 0x4B, 0x1F, 0x1C, 0xF7]
 precondition(ADI2.volumes(in: dump) == [3: -405, 6: -605, 9: -100])
@@ -35,4 +37,17 @@ for tenths in stride(from: -1145, through: 60, by: 5) {
     let written = ADI2.setVolume(channel: 3, tenths: tenths)
     precondition(ADI2.volumes(in: Array(written.prefix(5)) + [0x01] + written[6...8] + [0xF7]) == [3: tenths])
 }
-print("protocole OK")
+// Traductions : chaque langue a exactement les clés NSLocalizedString de l'app, avec les mêmes formats (%@, %02X).
+// Un .strings mal formé ne donne aucune erreur à l'exécution : l'app afficherait les clés anglaises.
+let source = (try? String(contentsOfFile: "Sources/main.swift", encoding: .utf8)) ?? ""
+let keys = Set(source.matches(of: #/NSLocalizedString\("([^"]*)"/#).map { String($0.1) })
+let formats = { (text: String) in text.matches(of: #/%[0-9]*[@dX]/#).map { String($0.0) } }
+let languages = ((try? FileManager.default.contentsOfDirectory(atPath: "Resources")) ?? []).filter { $0.hasSuffix(".lproj") }
+precondition(keys.count > 10 && languages.count > 1)
+for language in languages {
+    let data = FileManager.default.contents(atPath: "Resources/\(language)/Localizable.strings") ?? Data()
+    let strings = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: String] ?? [:]
+    precondition(Set(strings.keys) == keys, "\(language) : clés différentes de celles de Sources/main.swift")
+    for (key, value) in strings { precondition(formats(key) == formats(value), "\(language) : format de « \(key) »") }
+}
+print("protocole et traductions OK")

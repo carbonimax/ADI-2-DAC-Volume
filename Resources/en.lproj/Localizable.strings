@@ -1,0 +1,19 @@
+/* Menu. Line Out, Phones, IEM and Loudness are the DAC's own labels and stay untranslated. */
+"Output" = "Output";
+"Output (set Mute Line to “Toggle plugged” on the DAC)" = "Output (set Mute Line to “Toggle plugged” on the DAC)";
+"Parametric EQ" = "Parametric EQ";
+"Off" = "Off";
+"Manual" = "Manual";
+"Quit" = "Quit";
+
+/* Menu bar */
+"ADI-2 DAC volume" = "ADI-2 DAC volume";
+"Muted" = "Muted";
+
+/* State line, shown only when something is wrong. “Input Monitoring” is the macOS privacy setting name. */
+"ADI-2 DAC is not the sound output" = "ADI-2 DAC is not the sound output";
+"Input Monitoring permission required" = "Input Monitoring permission required";
+"DAC MIDI port not found" = "DAC MIDI port not found";
+"Waiting for the DAC" = "Waiting for the DAC";
+"%@ active: volume keys handled" = "%@ active: volume keys handled";
+"Other output active (0x%02X): volume keys not handled" = "Other output active (0x%02X): volume keys not handled";

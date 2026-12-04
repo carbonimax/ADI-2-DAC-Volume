@@ -10,15 +10,16 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let info = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let infoSeparator = NSMenuItem.separator()
-    private let header = NSMenuItem.sectionHeader(title: "Sortie")
+    private let header = NSMenuItem.sectionHeader(title: NSLocalizedString("Output", comment: "Menu section"))
     private let outputs = [("Line Out", ADI2.lineOut), ("Phones", ADI2.phones), ("IEM", ADI2.iem)].map { name, channel in
         let item = NSMenuItem(title: name, action: #selector(selectOutput(_:)), keyEquivalent: "")
         item.tag = channel
         return item
     }
-    private let eqItem = NSMenuItem(title: "EQ paramétrique", action: nil, keyEquivalent: "")
+    private let eqItem = NSMenuItem(title: NSLocalizedString("Parametric EQ", comment: ""), action: nil, keyEquivalent: "")
     /// Tag : -1 = EQ désactivé, sinon la valeur de choix du preset (0 = Manual, n + 1 = preset n).
-    private let eqChoices = ([("Désactivé", -1), ("Manuel", 0)] + (1...20).map { ("Preset \($0)", $0 + 1) }).map { name, tag in
+    private let eqChoices = ([(NSLocalizedString("Off", comment: "EQ disabled"), -1), (NSLocalizedString("Manual", comment: "EQ manual settings"), 0)]
+        + (1...20).map { ("Preset \($0)", $0 + 1) }).map { name, tag in
         let item = NSMenuItem(title: name, action: #selector(selectEQ(_:)), keyEquivalent: "")
         item.tag = tag
         return item
@@ -72,10 +73,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         loudnessItem.target = self
         menu.addItem(loudnessItem)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quitter", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: NSLocalizedString("Quit", comment: ""), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         menu.delegate = self
         item.menu = menu
-        item.button?.image = NSImage(systemSymbolName: "hifispeaker", accessibilityDescription: "Volume ADI-2 DAC")
+        item.button?.image = NSImage(systemSymbolName: "hifispeaker", accessibilityDescription: NSLocalizedString("ADI-2 DAC volume", comment: ""))
         item.button?.imagePosition = .imageLeading
 
         MIDIClientCreateWithBlock("ADI-2 Volume" as CFString, &client) { [weak self] note in
@@ -362,21 +363,22 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func updateUI() {
         let level = channel.flatMap { volumes[$0] }.map { String(format: "%.1f dB", locale: .current, Double($0) / 10) }
-        let title = !ready ? "" : channel.flatMap { mutes[$0] } == true ? "Muet" : level ?? ""
+        let title = !ready ? "" : channel.flatMap { mutes[$0] } == true ? NSLocalizedString("Muted", comment: "Menu bar title") : level ?? ""
         if item.button?.title != title { item.button?.title = title } // chaque affectation redessine l'icône
-        let state = dacName == nil ? "ADI-2 DAC non sélectionné"
-            : tap == nil ? "Autorisation Surveillance de l’entrée requise"
-            : destination == 0 ? "Port MIDI du DAC introuvable"
-            : status == nil ? "En attente du DAC"
-            : ready ? "\(outputs.first { $0.tag == channel }?.title ?? "") actif : touches volume prises en charge"
-            : String(format: "Autre sortie active (0x%02X) : touches non gérées", status!)
+        let state = dacName == nil ? NSLocalizedString("ADI-2 DAC is not the sound output", comment: "")
+            : tap == nil ? NSLocalizedString("Input Monitoring permission required", comment: "macOS privacy setting")
+            : destination == 0 ? NSLocalizedString("DAC MIDI port not found", comment: "")
+            : status == nil ? NSLocalizedString("Waiting for the DAC", comment: "")
+            : ready ? String(format: NSLocalizedString("%@ active: volume keys handled", comment: "Output name"), outputs.first { $0.tag == channel }?.title ?? "")
+            : String(format: NSLocalizedString("Other output active (0x%02X): volume keys not handled", comment: ""), status!)
         if info.title != state { log.notice("\(state, privacy: .public), titre \(title, privacy: .public)") }
         info.title = state
         // Tout fonctionne : la ligne d'état n'apporte rien, seuls les problèmes s'affichent.
         let working = dacName != nil && tap != nil && ready
         info.isHidden = working
         infoSeparator.isHidden = working
-        header.title = canToggle || !ready ? "Sortie" : "Sortie (activer « Toggle plugged » sur le DAC)"
+        header.title = canToggle || !ready ? NSLocalizedString("Output", comment: "Menu section")
+            : NSLocalizedString("Output (set Mute Line to “Toggle plugged” on the DAC)", comment: "")
         for output in outputs {
             output.state = output.tag == channel ? .on : .off
             output.isEnabled = canToggle && ready && plugged.contains(output.tag)

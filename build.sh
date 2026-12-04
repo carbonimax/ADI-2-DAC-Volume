@@ -11,6 +11,7 @@ mkdir -p "$APP/Contents/MacOS"
 cp Info.plist "$APP/Contents/"
 mkdir -p "$APP/Contents/Resources"
 cp Icon/AppIcon.icns "$APP/Contents/Resources/"
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 swiftc -O -target arm64-apple-macos14.0 -o "$APP/Contents/MacOS/ADI-2 Volume" Sources/*.swift
 # Identité fixe : une signature ad hoc ferait perdre l'autorisation Surveillance de l’entrée à chaque build.
 # Identité absente du trousseau (autre Mac) : signature ad hoc.

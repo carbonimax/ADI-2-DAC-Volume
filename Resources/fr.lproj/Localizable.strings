@@ -1,0 +1,14 @@
+"Output" = "Sortie";
+"Output (set Mute Line to “Toggle plugged” on the DAC)" = "Sortie (activer « Toggle plugged » sur le DAC)";
+"Parametric EQ" = "EQ paramétrique";
+"Off" = "Désactivé";
+"Manual" = "Manuel";
+"Quit" = "Quitter";
+"ADI-2 DAC volume" = "Volume ADI-2 DAC";
+"Muted" = "Muet";
+"ADI-2 DAC is not the sound output" = "ADI-2 DAC non sélectionné";
+"Input Monitoring permission required" = "Autorisation Surveillance de l’entrée requise";
+"DAC MIDI port not found" = "Port MIDI du DAC introuvable";
+"Waiting for the DAC" = "En attente du DAC";
+"%@ active: volume keys handled" = "%@ actif : touches volume prises en charge";
+"Other output active (0x%02X): volume keys not handled" = "Autre sortie active (0x%02X) : touches non gérées";
