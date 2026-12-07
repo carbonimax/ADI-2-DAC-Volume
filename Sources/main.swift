@@ -350,7 +350,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let ns = NSEvent(cgEvent: event), ns.type == .systemDefined, ns.subtype.rawValue == 8 else { return }
         let code = ns.data1 >> 16 & 0xFFFF
         let isRepeat = ns.data1 & 1 == 1
-        guard [0, 1, 7].contains(code), ns.data1 >> 8 & 0xFF == 0x0A else { return } // NX_KEYTYPE_SOUND_UP, SOUND_DOWN, MUTE, appui
+        guard [0, 1, 7].contains(code) else { return } // NX_KEYTYPE_SOUND_UP, SOUND_DOWN, MUTE
+        let keyState = ns.data1 >> 8 & 0xFF // 0x0A appui, 0x0B relâchement
+        if keyState == 0x0B, code != 7, ready { return playFeedback(inverted: ns.modifierFlags.contains(.shift)) }
+        guard keyState == 0x0A else { return }
         log.notice("touche volume reçue, prêt : \(self.ready, privacy: .public)")
         guard ready else { return }
         if code == 7 {
@@ -359,6 +362,20 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         let step = isRepeat ? 5 : 10 // 1 dB par appui, 0,5 dB en répétition
         press(code == 0 ? step : -step)
+    }
+
+    /// Son de macOS pour le volume ; absent, pas de bip.
+    private let feedbackSound = NSSound(
+        contentsOfFile: "/System/Library/LoginPlugins/BezelServices.loginPlugin/Contents/Resources/volume.aiff", byReference: true)
+
+    /// Comme macOS : bip au relâchement d'une touche volume si « Émettre un son lorsque le volume est modifié » est activé (Réglages Système > Son),
+    /// Maj inversant ce réglage, au volume des alertes. Joué sur la sortie par défaut, donc au nouveau volume du DAC.
+    private func playFeedback(inverted: Bool) {
+        let defaults = UserDefaults.standard
+        guard (defaults.integer(forKey: "com.apple.sound.beep.feedback") == 1) != inverted, let sound = feedbackSound else { return }
+        sound.volume = (defaults.object(forKey: "com.apple.sound.beep.volume") as? NSNumber)?.floatValue ?? 1
+        sound.stop()
+        sound.play()
     }
 
     private func updateUI() {

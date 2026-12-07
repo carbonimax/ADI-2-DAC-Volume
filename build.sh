@@ -14,9 +14,10 @@ cp Icon/AppIcon.icns "$APP/Contents/Resources/"
 cp -R Resources/*.lproj "$APP/Contents/Resources/"
 swiftc -O -target arm64-apple-macos14.0 -o "$APP/Contents/MacOS/ADI-2 Volume" Sources/*.swift
 # Identité fixe : une signature ad hoc ferait perdre l'autorisation Surveillance de l’entrée à chaque build.
+# Developer ID, comme les releases : macOS lie l'autorisation à l'identité, un build local et une release la partagent.
 # Identité absente du trousseau (autre Mac) : signature ad hoc.
-ID="${SIGN_ID:-C45742B7FFA4987EBFDF75E34FF761B07C7E22CB}"
+ID="${SIGN_ID:-AC16A03120498BF4A110967911F452319B98D344}"
 security find-identity -v -p codesigning | grep -qF -- "$ID" || ID=-
-codesign --force --sign "$ID" "$APP"
+codesign --force --options runtime --sign "$ID" "$APP"
 codesign --verify --strict "$APP"
 echo "OK : $APP"

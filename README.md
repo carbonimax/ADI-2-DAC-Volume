@@ -6,6 +6,7 @@ A macOS menu bar app for the RME ADI-2 DAC fs. When the DAC is the default sound
 
 - **Volume keys**: 1 dB per press, 0.5 dB while the key repeats, on the DAC's active output (Line Out, Phones or IEM).
 - **Mute key**: mutes or unmutes the active output. A volume key pressed while muted unmutes first.
+- **Feedback sound**: like macOS, the volume sound plays when a volume key is released if "Play feedback when volume is changed" is on in System Settings > Sound. Hold Shift to do the opposite.
 - **Menu bar**: volume of the active output in dB, or "Muted".
 - **Output selection**: Line Out, Phones or IEM. Outputs with nothing plugged in are greyed out.
 - **Parametric EQ**: Off, Manual or one of the DAC's 20 presets, shown with their names.
